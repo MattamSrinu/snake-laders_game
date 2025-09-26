@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake and Ladders - 4 Players</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(10, 50px);
+      grid-template-rows: repeat(10, 50px);
+      width: 500px;
+      margin: 20px auto;
+      border: 2px solid black;
+      background-color: aqua;
+    }
+    .cell {
+      border: 1px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      position: relative;
+    }
+    .player {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      position: absolute;
+    }
+    .p1 { background: red; top: 2px; left: 2px; }
+    .p2 { background: blue; top: 2px; right: 2px; }
+    .p3 { background: green; bottom: 2px; left: 2px; }
+    .p4 { background: orange; bottom: 2px; right: 2px; }
+
+    #dice {
+      font-size: 20px;
+      margin: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Snake and Ladders (4 Players)</h2>
+  <div class="board" id="board"></div>
+
+  <button onclick="rollDice()">Roll Dice</button>
+  <p id="dice">🎲 Roll to start</p>
+  <p id="turn">Player 1's turn</p>
+
+  <script>
+    const board = document.getElementById("board");
+    const diceDisplay = document.getElementById("dice");
+    const turnDisplay = document.getElementById("turn");
+
+    // Create board
+    for (let i = 100; i >= 1; i--) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+      cell.innerText = i;
+      cell.id = "cell-" + i;
+      board.appendChild(cell);
+    }
+
+    // Players starting positions
+    const players = [
+      {pos: 1, class: "p1"},
+      {pos: 1, class: "p2"},
+      {pos: 1, class: "p3"},
+      {pos: 1, class: "p4"},
+    ];
+
+    let currentPlayer = 0;
+
+    // Ladders
+    const ladders = {
+      3: 22,
+      5: 8,
+      11: 26,
+      20: 29,
+      27: 56,
+      21: 82,
+      43: 77,
+      50: 91,
+      57: 96,
+      72: 98
+    };
+
+    function rollDice() {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      diceDisplay.innerText = "🎲 Dice Roll: " + roll;
+      let player = players[currentPlayer];
+      player.pos += roll;
+      if (player.pos > 100) player.pos = 100;
+      
+      // Check ladders
+      if (ladders[player.pos]) {
+        player.pos = ladders[player.pos];
+        alert("Ladder! Climb up to " + player.pos);
+      }
+      updateBoard();
+      if (player.pos === 100) {
+        alert("Player " + (currentPlayer+1) + " wins!");
+        resetGame();
+        return;
+      }
+      
+      // Next player's turn
+      currentPlayer = (currentPlayer + 1) % players.length;
+      turnDisplay.innerText = "Player " + (currentPlayer+1) + "'s turn";
+    }
+
+    function updateBoard() {
+      
+      // Clear old players
+      document.querySelectorAll(".player").forEach(p => p.remove());
+
+      // Place players
+      players.forEach((player, index) => {
+        const cell = document.getElementById("cell-" + player.pos);
+        const token = document.createElement("div");
+        token.classList.add("player", player.class);
+        cell.appendChild(token);
+      });
+    }
+
+    function resetGame() {
+      players.forEach(p => p.pos = 1);
+      currentPlayer = 0;
+      updateBoard();
+      turnDisplay.innerText = "Player 1's turn";
+    }
+
+    updateBoard(); // Initial
+  </script>
+</body>
+</html>
